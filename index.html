@@ -1,1 +1,113 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b35">
+<title>سَكن المباشر | العقارات</title>
+<style>
+:root{--green:#123b35;--gold:#d6ad62;--bg:#f4f6f4;--ink:#1e2926}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:var(--green);color:white;padding:18px 16px;position:sticky;top:0;z-index:5}
+.head{max-width:1050px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:21px;margin:0}header p{margin:5px 0 0;color:#dce8e3;font-size:12px}
+button,.btn{border:0;border-radius:9px;padding:11px 14px;background:var(--gold);color:#18251f;font-weight:bold;cursor:pointer}
+button.secondary{background:#e7eeea;color:var(--green)}button.dark{background:var(--green);color:white}
+main{max-width:1050px;margin:20px auto;padding:0 14px}
+.hero{background:#e4eee9;border-radius:16px;padding:22px;margin-bottom:16px}
+.hero h2{margin:0 0 8px;color:var(--green)}.hero p{margin:0;line-height:1.8}
+.tools,.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5ded9;border-radius:9px;background:white;font:inherit}
+input[type=file]{padding:9px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 3px 14px #16352b12}
+.card img{width:100%;height:165px;object-fit:cover;background:#e6ece8}
+.cardbody{padding:13px}.card h3{margin:0 0 8px}.muted{color:#697771;font-size:13px;line-height:1.7}
+.price{font-weight:bold;color:var(--green);margin:8px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.panel{background:white;border-radius:14px;padding:16px;margin:16px 0}
+.hidden{display:none!important}.notice{background:#fff5df;padding:12px;border-radius:9px;line-height:1.8;margin:12px 0}
+footer{text-align:center;padding:24px;color:#6a7771;font-size:12px}
+@media(max-width:560px){.tools,.formgrid{grid-template-columns:1fr}.head{align-items:flex-start}.head button{font-size:12px;padding:9px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>سَكن المباشر</h1><p>اعثر على سكنك المناسب بسهولة</p></div><button class="secondary" onclick="showAdmin()">لوحة الإدارة</button></div></header>
+<main>
+<section class="hero"><h2>ابحث عن سكنك القادم</h2><p>شقق وبيوت للبيع والإيجار في مكان واحد. تصفح الإعلانات وتواصل لطلب المعاينة.</p></section>
+<div class="tools">
+<input id="search" placeholder="ابحث بالمنطقة أو العنوان..." oninput="render()">
+<select id="filter" onchange="render()"><option value="">كل الإعلانات</option><option>إيجار</option><option>بيع</option></select>
+</div>
+<div class="sectionhead"><h2>العقارات المتاحة</h2><button onclick="showAdd()">أضف إعلانك</button></div>
+<div id="listings" class="cards"></div>
+
+<section id="addPanel" class="panel hidden">
+<div class="sectionhead"><h2>إضافة إعلان عقاري</h2><button class="secondary" onclick="hidePanels()">إغلاق</button></div>
+<div class="notice">رسوم نشر الإعلان: 200 جنيه. يتم مراجعة التحويل يدوياً قبل اعتماد الإعلان.</div>
+<div class="formgrid">
+<input id="pTitle" placeholder="عنوان الإعلان">
+<select id="pType"><option>إيجار</option><option>بيع</option></select>
+<input id="pArea" placeholder="المنطقة / المدينة">
+<input id="pPrice" type="number" placeholder="السعر بالجنيه">
+<input id="pPhone" placeholder="رقم التواصل">
+<input id="pImage" type="file" accept="image/*">
+</div>
+<textarea id="pDesc" rows="3" placeholder="وصف العقار" style="margin-top:10px"></textarea>
+<div class="notice">للدفع اليدوي عبر InstaPay: <b>01229935859</b><br>بعد التحويل، أرسل بيانات الإعلان وإثبات الدفع إلى رقم الإدارة نفسه للمراجعة.</div>
+<button class="dark" onclick="addProperty()">حفظ الإعلان للمراجعة</button>
+</section>
+
+<section id="adminPanel" class="panel hidden">
+<div class="sectionhead"><h2>لوحة الإدارة</h2><button class="secondary" onclick="hidePanels()">إغلاق</button></div>
+<div id="adminLogin">
+<p class="muted">أدخل كلمة مرور الإدارة. كلمة المرور الأولية: <b>1234</b> (غيّرها في الكود قبل النشر العام).</p>
+<input id="adminPass" type="password" placeholder="كلمة مرور الإدارة">
+<button class="dark" onclick="login()">دخول</button>
+</div>
+<div id="adminArea" class="hidden">
+<div class="notice">هذه نسخة أولية تحفظ البيانات على هذا الجهاز فقط. لا تستخدمها بعد كمنصة عامة قبل ربط قاعدة بيانات مشتركة وتأمين دخول الإدارة.</div>
+<div id="adminListings"></div>
+<button class="secondary" onclick="logout()">تسجيل الخروج</button>
+</div>
+</section>
+</main>
+<footer>© سَكن المباشر — نسخة تجريبية أولية</footer>
+<script>
+const KEY='sakan_direct_properties_v1';
+let properties=JSON.parse(localStorage.getItem(KEY)||'[]');
+function save(){localStorage.setItem(KEY,JSON.stringify(properties))}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const q=document.getElementById('search').value.trim().toLowerCase(), f=document.getElementById('filter').value;
+ const items=properties.filter(p=>p.status==='approved'&&(!f||p.type===f)&&(`${p.title} ${p.area} ${p.desc}`.toLowerCase().includes(q)));
+ document.getElementById('listings').innerHTML=items.length?items.map(p=>`<article class="card">
+ <img src="${p.image||'https://placehold.co/600x400?text=Sakan+Direct'}" alt="صورة العقار">
+ <div class="cardbody"><h3>${escapeHtml(p.title)}</h3><div class="muted">${escapeHtml(p.type)} · ${escapeHtml(p.area)}</div>
+ <div class="price">${Number(p.price||0).toLocaleString('ar-EG')} جنيه</div><p class="muted">${escapeHtml(p.desc)}</p>
+ <div class="actions"><a class="btn" style="text-decoration:none" href="tel:${encodeURIComponent(p.phone)}">اتصال بالمالك</a></div></div></article>`).join(''):'<p class="muted">لا توجد إعلانات منشورة حالياً.</p>';
+}
+function showAdd(){hidePanels();document.getElementById('addPanel').classList.remove('hidden')}
+function showAdmin(){hidePanels();document.getElementById('adminPanel').classList.remove('hidden')}
+function hidePanels(){['addPanel','adminPanel'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
+function addProperty(){
+ const title=pTitle.value.trim(),area=pArea.value.trim(),phone=pPhone.value.trim(),price=pPrice.value;
+ if(!title||!area||!phone||!price){alert('يرجى إدخال العنوان والمنطقة والسعر ورقم التواصل.');return}
+ const file=pImage.files[0],reader=new FileReader();
+ const finish=image=>{properties.unshift({id:Date.now(),title,type:pType.value,area,price,phone,desc:pDesc.value,image,status:'pending'});save();alert('تم حفظ الإعلان على هذا الجهاز بحالة قيد المراجعة.');hidePanels();render();};
+ if(file){reader.onload=()=>finish(reader.result);reader.readAsDataURL(file)}else finish('');
+}
+function login(){if(adminPass.value==='1234'){adminLogin.classList.add('hidden');adminArea.classList.remove('hidden');renderAdmin()}else alert('كلمة المرور غير صحيحة')}
+function renderAdmin(){
+ adminListings.innerHTML=properties.length?properties.map(p=>`<div class="panel"><b>${escapeHtml(p.title)}</b><p class="muted">${escapeHtml(p.area)} · ${escapeHtml(p.type)} · ${escapeHtml(p.status)}</p>
+ <div class="actions">${p.status!=='approved'?`<button onclick="approve(${p.id})">اعتماد</button>`:''}<button class="secondary" onclick="removeProperty(${p.id})">حذف</button></div></div>`).join(''):'<p class="muted">لا توجد إعلانات.</p>';
+}
+function approve(id){properties=properties.map(p=>p.id===id?{...p,status:'approved'}:p);save();render();renderAdmin()}
+function removeProperty(id){if(confirm('هل تريد حذف الإعلان؟')){properties=properties.filter(p=>p.id!==id);save();render();renderAdmin()}}
+function logout(){adminArea.classList.add('hidden');adminLogin.classList.remove('hidden');adminPass.value=''}
+render();
+</script>
+</body>
+</html>
